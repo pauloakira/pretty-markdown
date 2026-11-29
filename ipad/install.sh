@@ -29,12 +29,13 @@ step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 # ---- Pick the iPad -------------------------------------------------------------------
 step "Looking for a connected iPad"
 DEVICES_JSON="$(mktemp)"
+BUILD_LOG="$(mktemp)"
 # Tauri writes the team ID into the Xcode project during the build; keep it out of git
 # (only if the project had no other local changes).
 restore_pbxproj=0
 git diff --quiet -- "$PBXPROJ" && restore_pbxproj=1
 cleanup() {
-  rm -f "$DEVICES_JSON"
+  rm -f "$DEVICES_JSON" "$BUILD_LOG"
   if [ "$restore_pbxproj" = 1 ]; then git checkout -q -- "$PBXPROJ"; fi
 }
 trap cleanup EXIT
@@ -77,7 +78,25 @@ install() {
   xcrun devicectl device install app --device "$DEVICE_ID" "$IPA"
 }
 
-build
+register() {
+  # Building for the specific device with registration allowed adds it to the team's
+  # profile. (That xcodebuild run stops at the Rust step, which needs the Tauri CLI; the
+  # registration happens before it.)
+  step "Registering this iPad with the team"
+  xcodebuild -project "$PROJECT" -scheme pretty-markdown_iOS -configuration release \
+    -destination "id=$UDID" -allowProvisioningUpdates -allowProvisioningDeviceRegistration \
+    DEVELOPMENT_TEAM="$TEAM" build >/dev/null 2>&1 || true
+}
+
+# A team with no devices yet (a new team, or after signing in to Xcode again) can't make
+# a provisioning profile, so the build fails before anything is installed.
+if ! build 2>&1 | tee "$BUILD_LOG"; then
+  if ! grep -q "has no devices from which to generate a provisioning profile" "$BUILD_LOG"; then
+    exit 1
+  fi
+  register
+  build
+fi
 if output="$(install 2>&1)"; then
   echo "$output"
   step "Done. Open pretty-markdown on the iPad."
@@ -88,14 +107,8 @@ if ! grep -q "cannot be installed on this device" <<<"$output"; then
   exit 1
 fi
 
-# First install on this iPad: the provisioning profile doesn't list it yet. Building for
-# the specific device with registration allowed adds it to the team's profile. (That
-# xcodebuild run stops at the Rust step, which needs the Tauri CLI; the registration
-# happens before it.)
-step "Registering this iPad with the team (first install only)"
-xcodebuild -project "$PROJECT" -scheme pretty-markdown_iOS -configuration release \
-  -destination "id=$UDID" -allowProvisioningUpdates -allowProvisioningDeviceRegistration \
-  DEVELOPMENT_TEAM="$TEAM" build >/dev/null 2>&1 || true
+# First install on this iPad: the provisioning profile doesn't list it yet.
+register
 build
 install
 step "Done. Open pretty-markdown on the iPad (first time: trust the certificate in Settings → General → VPN & Device Management)."
