@@ -154,8 +154,19 @@ into a click, so the popover remembers the selection when pressed and puts it ba
 acting (as the viewer does for pdf.js's own button). The PDF's scroller is its own stacking
 context, so the page's link layer can't come up through the popover.
 
-Adding a highlight that's already on the page to the notes (hold it and drag it to the
-panel, or an action on it) is a card of its own.
+### Note on a highlight
+
+Tapping or clicking a highlight shows pdf.js's small bar beside it (colour, delete). The
+app adds **Note** to it (2026-11-30): colour · Note · delete. Note quotes that highlight in
+the notes, in its own colour, and opens its card in the Notes panel with the note ready to
+write. A highlight that's quoted already opens that card instead of quoting it twice. So on
+the iPad, highlight with a drag (or the Pencil), tap the highlight, tap Note: no
+long-press to select the text again.
+
+The text comes from the selection pdf.js highlighted, remembered as the highlight is made
+(pdf.js keeps it privately). A highlight read from the file has none: its text is read from
+the page's text layer, the characters whose centres fall inside its boxes
+(`pdf/highlightText.ts`). A freehand highlight has no text, and Note does nothing on it.
 
 ### Excerpts in the notes
 

@@ -189,6 +189,8 @@ export function ExcerptCard({
   useEffect(() => {
     const card = cardRef.current;
     if (!isNew || !card) return;
+    // A quote that was already there (Note on a highlight quoted before) opens its note too.
+    setEditing(true);
     const scroll = card.closest<HTMLElement>(".notes-panel__scroll");
     if (scroll) {
       // By hand: `scrollIntoView` doesn't move nested overflow in WKWebView.
