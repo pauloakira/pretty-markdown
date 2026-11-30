@@ -1380,6 +1380,33 @@ body {
   z-index: 3;
 }
 /*
+ * Note, in a highlight's own toolbar (PdfJsViewer.ts adds it between the colour and the
+ * delete button): an icon and a word, so it reads as the way to write a note.
+ */
+.pdf-reader__scroll .editToolbar .buttons .noteButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--editor-toolbar-height);
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--editor-toolbar-fg-color);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pdf-reader__scroll .editToolbar .buttons .noteButton:hover {
+  background: var(--editor-toolbar-hover-bg-color);
+}
+/* A bigger target for a finger. */
+@media (pointer: coarse) {
+  .pdf-reader__scroll .editToolbar .buttons .noteButton {
+    padding: 0 12px;
+  }
+}
+/*
  * Highlight mode on a touch screen: one finger (or the Pencil) highlights and two fingers
  * scroll, both handled in dragHighlight.ts, so native panning is off. Long-press text
  * selection (and its callout) is off too, except for the instant a stroke becomes a
