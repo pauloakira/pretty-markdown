@@ -626,7 +626,6 @@ export function PdfReader({
         onRedo={() => handleRef.current?.redo()}
         contentsOpen={contents.open}
         onToggleContents={() => contents.setOpen(!contents.open)}
-        onAddToNotes={() => void addToNotes()}
         notesOpen={notes.open}
         onShowNotes={showNotes}
       />

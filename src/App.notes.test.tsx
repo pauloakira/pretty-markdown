@@ -42,7 +42,7 @@ describe("Add to notes", () => {
     const viewer = await openPdf(app);
     viewer.selection = { page: 4, text: "Gauss–Legendre nodes are\nthe roots of P_n." };
 
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     expect(readExcerpts(NOTES.get(NOTES_PATH) ?? "")).toEqual([
@@ -80,7 +80,7 @@ describe("Add to notes", () => {
     await launch(app);
     await openPdf(app);
 
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     expect(NOTES.has(NOTES_PATH)).toBe(false);
@@ -92,10 +92,10 @@ describe("Add to notes", () => {
     await launch(app);
     const viewer = await openPdf(app);
     viewer.selection = { page: 3, text: "Keep or not." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
     viewer.selection = { page: 3, text: "Stays." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     await act(async () => viewer.deleteHighlightItself(viewer.places[0]));
@@ -113,7 +113,7 @@ describe("Add to notes", () => {
     await launch(app);
     const viewer = await openPdf(app);
     viewer.selection = { page: 3, text: "Still here." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     await act(async () => viewer.deleteHighlightItself(viewer.places[0]));
@@ -133,7 +133,7 @@ describe("Add to notes", () => {
     await launch(app);
     const viewer = await openPdf(app);
     viewer.selection = { page: 2, text: "Read me later." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     const { tabs, activeTabId } = app.tabManager.getSnapshot();
@@ -178,7 +178,7 @@ describe("Add to notes", () => {
     await launch(app);
     const viewer = await openPdf(app);
     viewer.selection = { page: 3, text: "Quoted once." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
     await act(async () => document.querySelector<HTMLTextAreaElement>(".excerpt-card textarea")?.blur());
     await settle();

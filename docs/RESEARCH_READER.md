@@ -96,11 +96,11 @@ is not escaped, because `\[` opens display math in the LaTeX dialect the app als
 | Presentation | `SelectionPopover` (the Mac): actions by a selection, over `PdfMountOptions.selectionActions` / `onSelectionChange` (the adapter's `pdf/selectionWatch.ts`); `quoteToMarkdown` for Copy as quote |
 | Domain / Presentation | Quote cards: `NotesFile.segmentNotes` (the notes as text and excerpts, each with its note), `setNote`, `takeExcerpt` / `restoreExcerpt`, `setExcerptColor`; `NotesService.setNote` / `removeFromNotes` / `restoreToNotes` / `setColor`; `ExcerptCard` in the `NotesPanel`; `PdfViewerHandle.recolorHighlight` |
 | Domain / Infrastructure / Presentation | Edits made elsewhere: `ports/FileWatcher.ts` (watch a path; independent watches), `TauriFileWatcher` (counts watchers per path over `watch_file` / `unwatch_file` and one `file-changed` listener), used by `useFileWatch` (tabs) and the `NotesPanel`; `NotesFile.noteOf` / `sameNote`; `NotesService.setNote(…, from)` resolves to `saved`, `changed` (with the other note) or `gone` |
-| Presentation | PDF toolbar **Add to notes** (⌘E): highlights the selection in the highlighter colour, adds it to the notes and opens its card in the Notes panel, note ready. Removing a quoted highlight offers **Remove the quote** / **Keep** |
+| Presentation | **Add to notes** (the selection popover, or ⌘E; the PDF toolbar button was removed 2026-11-30): highlights the selection in the highlighter colour, adds it to the notes and opens its card in the Notes panel, note ready. Removing a quoted highlight offers **Remove the quote** / **Keep** |
 
 ### Add to notes (PDF)
 
-Select text, then **Add to notes** in the PDF toolbar or ⌘E. The passage is highlighted in
+Select text, then **Add to notes** in the selection popover or ⌘E (the PDF toolbar had a button too until 2026-11-30, when Note on a highlight replaced it). The passage is highlighted in
 the PDF (saved into it as before; the tool stays as it was) and added to the end of
 "Unsorted" in `Notes/<name>.notes.md`; the first time, the folder and the file are
 created. The Notes panel
@@ -134,7 +134,7 @@ Escape. It isn't shown in highlight mode, where a selection is highlighted at on
 - **The colours** highlight the passage in that colour, and it becomes the highlighter
   colour (as picking it in the toolbar does). The tool stays as it was. The current colour
   is ringed. Not shown on a PDF that can't be highlighted.
-- **Add to notes** (⌘E) does what the toolbar's does. Notes on a quote are written in its
+- **Add to notes** (⌘E) quotes the passage and highlights it. Notes on a quote are written in its
   card in the Notes panel, which opens with the note ready.
 - **Copy as quote** copies `> text` and `> — [p. 12](Paper.pdf#page=12)`: an ordinary quote
   (no excerpt id, so pasted into notes it isn't taken for an excerpt), linked by the PDF's
