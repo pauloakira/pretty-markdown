@@ -155,11 +155,21 @@ body {
  * minimum width. The scrollbar is hidden — it ate into the tabs' height, and macOS shows
  * it permanently with "Show scroll bars: Always" — so the strip scrolls by wheel/trackpad
  * and keeps the active tab in view; faded edges show there's more (see useTabStrip).
+ *
+ * The fades are gradients laid over the strip, not a mask on it: on iPadOS 27 a
+ * mask-image on this scrolling element made WebKit stop drawing the tabs (some or all
+ * of them went blank while the PDF scrolled, though they were all still in the page).
  */
-.tabbar__list {
+.tabbar__strip {
   --strip-fade: 32px;
+  position: relative;
   display: flex;
   flex: 0 1 auto; /* hug the tabs so "+" sits right after the last one */
+  min-width: 0;
+}
+.tabbar__list {
+  display: flex;
+  flex: 0 1 auto;
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -168,29 +178,20 @@ body {
 .tabbar__list::-webkit-scrollbar {
   display: none;
 }
-.tabbar__list--fade-start {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--strip-fade));
-  mask-image: linear-gradient(to right, transparent, #000 var(--strip-fade));
+.tabbar__fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--strip-fade);
+  pointer-events: none;
 }
-.tabbar__list--fade-end {
-  -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--strip-fade));
-  mask-image: linear-gradient(to left, transparent, #000 var(--strip-fade));
+.tabbar__fade--start {
+  left: 0;
+  background: linear-gradient(to right, var(--bg-elevated), transparent);
 }
-.tabbar__list--fade-start.tabbar__list--fade-end {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--strip-fade),
-    #000 calc(100% - var(--strip-fade)),
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 var(--strip-fade),
-    #000 calc(100% - var(--strip-fade)),
-    transparent
-  );
+.tabbar__fade--end {
+  right: 0;
+  background: linear-gradient(to left, var(--bg-elevated), transparent);
 }
 
 /*
