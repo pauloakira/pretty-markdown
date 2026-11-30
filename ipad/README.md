@@ -21,6 +21,11 @@ holds the iPad plan, notes and helper scripts.
   ```bash
   rustup target add aarch64-apple-ios aarch64-apple-ios-sim
   ```
+- On Xcode 27, rustup's LLVM tools (swift-rs uses `llvm-objcopy` to export the Swift
+  functions Rust calls):
+  ```bash
+  rustup component add llvm-tools
+  ```
 - `npx tauri ios init` has already been run (the generated project is committed). It
   installs XcodeGen and libimobiledevice via Homebrew if they're missing.
 
@@ -74,11 +79,13 @@ APPLE_DEVELOPMENT_TEAM=<your team id> ./ipad/install.sh
 2. Builds a release `.ipa` signed with your team.
 3. Installs it with `devicectl`.
 
-On the first install it also registers the iPad with your team. It also keeps your team ID
-out of the committed Xcode project.
+It registers the iPad with your team when the team doesn't list it yet: on the first
+install, and when the build fails with "Your team has no devices" (for example after
+signing in to Xcode again). It also keeps your team ID out of the committed Xcode project.
 
-After the **first** install, trust the certificate on the iPad: **Settings → General → VPN
-& Device Management** → your Apple ID → Trust.
+After the **first** install, and whenever Xcode made a new signing certificate (after a
+new Xcode or a new sign-in), trust it on the iPad: **Settings → General → VPN & Device
+Management** → your Apple ID → Trust. Until then the app won't open.
 
 **Free-account limits:** the app stops launching **7 days** after it was built. Run the
 script again to renew; your tabs, files and their permissions survive a reinstall. At most
