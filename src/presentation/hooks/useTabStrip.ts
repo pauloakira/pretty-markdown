@@ -3,6 +3,21 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
 /** Space kept between the active tab and the strip's edge when scrolling it into view. */
 const REVEAL_MARGIN = 32;
 
+/**
+ * Hidden width below which an edge doesn't count as overflowing. Tabs shrunk to fit
+ * round to a strip a pixel or two wider than its box (1280 in 1278 on an iPad), which
+ * otherwise kept the end fade on over the last tab.
+ */
+const OVERFLOW_SLACK = 2;
+
+function edgesOf(list: HTMLElement): StripOverflow {
+  const max = list.scrollWidth - list.clientWidth;
+  return {
+    start: list.scrollLeft > OVERFLOW_SLACK,
+    end: list.scrollLeft < max - OVERFLOW_SLACK,
+  };
+}
+
 interface StripOverflow {
   /** There are tabs scrolled out of view on the left / right. */
   start: boolean;
@@ -30,9 +45,7 @@ export function useTabStrip(
     if (!list) return;
 
     const measure = () => {
-      const max = list.scrollWidth - list.clientWidth;
-      const start = list.scrollLeft > 1;
-      const end = list.scrollLeft < max - 1;
+      const { start, end } = edgesOf(list);
       setOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
     };
     const onWheel = (e: WheelEvent) => {
@@ -70,9 +83,7 @@ export function useTabStrip(
       }
     }
     // Contents changed size: re-check the fades even if nothing scrolled.
-    const max = list.scrollWidth - list.clientWidth;
-    const start = list.scrollLeft > 1;
-    const end = list.scrollLeft < max - 1;
+    const { start, end } = edgesOf(list);
     setOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
   }, [listRef, activeTabId, layoutKey]);
 

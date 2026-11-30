@@ -503,17 +503,12 @@ export function TabBar({
 
   return (
     <div className="tabbar" ref={barRef}>
-      <div
-        className={[
-          "tabbar__list",
-          overflow.start ? "tabbar__list--fade-start" : "",
-          overflow.end ? "tabbar__list--fade-end" : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        ref={listRef}
-      >
-        {items}
+      <div className="tabbar__strip">
+        <div className="tabbar__list" ref={listRef}>
+          {items}
+        </div>
+        {overflow.start && <span className="tabbar__fade tabbar__fade--start" aria-hidden="true" />}
+        {overflow.end && <span className="tabbar__fade tabbar__fade--end" aria-hidden="true" />}
       </div>
       <button
         className="tabbar__new"
