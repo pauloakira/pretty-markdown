@@ -23,6 +23,11 @@ export function highlightHex(color: HighlightColor): string {
   return (HIGHLIGHT_COLORS.find((c) => c.name === color) ?? HIGHLIGHT_COLORS[0]).hex;
 }
 
+/** The colour whose hex value is `hex` (any case), or null if it isn't one of ours. */
+export function highlightColorOf(hex: string): HighlightColor | null {
+  return HIGHLIGHT_COLORS.find((c) => c.hex.toLowerCase() === hex.toLowerCase())?.name ?? null;
+}
+
 /** All colours as pdf.js's `name=#hex,…` list, starting with `first` (its default). */
 export function highlightColorList(first: HighlightColor): string {
   const ordered = [

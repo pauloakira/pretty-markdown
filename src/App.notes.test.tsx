@@ -42,7 +42,7 @@ describe("Add to notes", () => {
     const viewer = await openPdf(app);
     viewer.selection = { page: 4, text: "Gauss–Legendre nodes are\nthe roots of P_n." };
 
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     expect(readExcerpts(NOTES.get(NOTES_PATH) ?? "")).toEqual([
@@ -80,7 +80,7 @@ describe("Add to notes", () => {
     await launch(app);
     await openPdf(app);
 
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     expect(NOTES.has(NOTES_PATH)).toBe(false);
@@ -92,10 +92,10 @@ describe("Add to notes", () => {
     await launch(app);
     const viewer = await openPdf(app);
     viewer.selection = { page: 3, text: "Keep or not." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
     viewer.selection = { page: 3, text: "Stays." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     await act(async () => viewer.deleteHighlightItself(viewer.places[0]));
@@ -113,7 +113,7 @@ describe("Add to notes", () => {
     await launch(app);
     const viewer = await openPdf(app);
     viewer.selection = { page: 3, text: "Still here." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     await act(async () => viewer.deleteHighlightItself(viewer.places[0]));
@@ -133,7 +133,7 @@ describe("Add to notes", () => {
     await launch(app);
     const viewer = await openPdf(app);
     viewer.selection = { page: 2, text: "Read me later." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     const { tabs, activeTabId } = app.tabManager.getSnapshot();
@@ -144,5 +144,52 @@ describe("Add to notes", () => {
     expect(card?.querySelector(".excerpt__source")?.textContent).toBe("↗ p. 2 · paper");
     expect(card?.classList.contains("excerpt-card--new")).toBe(true);
     expect(document.activeElement).toBe(card?.querySelector("textarea"));
+  });
+
+  it("Note in a highlight's toolbar quotes it in its colour and opens its note", async () => {
+    const app = makeContainer();
+    await launch(app);
+    const viewer = await openPdf(app);
+    const place = { page: 2, rect: [72, 600, 300, 640] as [number, number, number, number] };
+
+    await act(async () =>
+      viewer.noteOnHighlight({ passage: { page: 2, text: "A posteriori estimates." }, place, color: "green" }),
+    );
+    await settle();
+
+    expect(readExcerpts(NOTES.get(NOTES_PATH) ?? "").map((f) => f.excerpt)).toEqual([
+      {
+        id: "888888",
+        source: "../paper.pdf",
+        page: 2,
+        text: "A posteriori estimates.",
+        color: "green",
+        rect: place.rect,
+      },
+    ]);
+    expect(viewer.highlighted).toEqual([]); // it was highlighted already
+    const card = document.querySelector(".excerpt-card");
+    expect(card?.classList.contains("excerpt-card--editing")).toBe(true);
+    expect(document.activeElement).toBe(card?.querySelector("textarea"));
+  });
+
+  it("Note on a highlight quoted already opens that quote instead of quoting it twice", async () => {
+    const app = makeContainer();
+    await launch(app);
+    const viewer = await openPdf(app);
+    viewer.selection = { page: 3, text: "Quoted once." };
+    await act(async () => shortcut("KeyE"));
+    await settle();
+    await act(async () => document.querySelector<HTMLTextAreaElement>(".excerpt-card textarea")?.blur());
+    await settle();
+
+    await act(async () =>
+      viewer.noteOnHighlight({ passage: { page: 3, text: "Quoted once." }, place: viewer.places[0], color: "yellow" }),
+    );
+    await settle();
+
+    expect(readExcerpts(NOTES.get(NOTES_PATH) ?? "").map((f) => f.excerpt.text)).toEqual(["Quoted once."]);
+    const card = document.querySelector(".excerpt-card");
+    expect(card?.classList.contains("excerpt-card--editing")).toBe(true);
   });
 });

@@ -54,7 +54,8 @@ for d in devices:
     # as opposed to "unavailable" (not plugged in or not on the network).
     conn = d.get("connectionProperties", {})
     reachable = conn.get("pairingState") == "paired" and conn.get("tunnelState") not in (None, "unavailable")
-    if not wanted and (hw.get("deviceType") != "iPad" or not reachable):
+    # Only a real iPad: simulators are listed too (Xcode 27 shows them as "disconnected").
+    if not wanted and (hw.get("deviceType") != "iPad" or hw.get("reality") != "physical" or not reachable):
         continue
     print(d["identifier"], hw.get("udid", ""), name.replace(" ", "_"))
     break

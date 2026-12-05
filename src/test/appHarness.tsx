@@ -27,6 +27,7 @@ import type { FindListener, FindTarget } from "../presentation/find/FindTarget";
 import type {
   HighlightAvailability,
   PdfInfo,
+  HighlightNote,
   PdfMountOptions,
   SelectedPassage,
   PdfSource,
@@ -147,6 +148,10 @@ export class FakePdfHandle implements PdfViewerHandle {
   deleteHighlightItself(place: HighlightPlace) {
     this.removeHighlight(place);
     this.options.onHighlightRemoved(place);
+  }
+  /** Simulate the reader pressing Note in a highlight's own toolbar. */
+  noteOnHighlight(note: HighlightNote) {
+    this.options.onHighlightNote?.(note);
   }
   /** Undo/redo requests, in order. */
   readonly historyLog: string[] = [];

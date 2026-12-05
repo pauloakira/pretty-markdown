@@ -30,7 +30,12 @@ import {
   RenderingStates,
 } from "pdfjs-dist/legacy/web/pdf_viewer.mjs";
 import "pdfjs-dist/legacy/web/pdf_viewer.css";
-import { highlightColorList, highlightHex, type HighlightColor } from "../../domain/values/Highlight";
+import {
+  highlightColorList,
+  highlightColorOf,
+  highlightHex,
+  type HighlightColor,
+} from "../../domain/values/Highlight";
 import { classifyLink } from "../../domain/values/Link";
 import { err, ok, type Result } from "../../domain/values/Result";
 import type { OutlineItem } from "../../domain/values/Outline";
@@ -54,6 +59,7 @@ import { attachTouchSelection } from "./touchSelection";
 import { attachSelectionWatch } from "./selectionWatch";
 import { attachRetile } from "../../presentation/webkit/retile";
 import { viewportArea, type PageArea } from "./revealArea";
+import { charsInside, joinChars, type Box } from "./highlightText";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -251,6 +257,29 @@ interface PdfEditor {
   updateParams(type: number, value: unknown): void;
 }
 
+/** pdf.js's UI manager, as far as making a highlight from the selection goes. */
+interface TextHighlighter {
+  highlightSelection: (...args: unknown[]) => void;
+}
+
+/** What the Note button needs from a highlight editor (pdf.js's HighlightEditor). */
+interface HighlightEditorParts extends PdfEditor {
+  /** Its colour, "#RRGGBB". */
+  readonly color?: string;
+  readonly pageTranslation?: number[];
+  readonly pageDimensions?: number[];
+  readonly _drawOutlines?: { serializeQuadPoints(translation: number[], dimensions: number[]): number[] | null };
+  _focusEventsAllowed?: boolean;
+  /** Makes the toolbar shown by a selected highlight (colour, delete). */
+  addEditToolbar?: () => Promise<{ readonly div: HTMLElement } | null>;
+}
+
+/** A note with lines, for the Note button. */
+const NOTE_ICON =
+  '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" ' +
+  'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z"/>' +
+  '<path d="M10 2.5v3h3M5.5 8h5M5.5 10.5h3.5"/></svg>';
+
 /** The editor registry of pdf.js's UI manager, which every new and removed editor passes. */
 interface EditorRegistry {
   addEditor(editor: PdfEditor): void;
@@ -414,6 +443,21 @@ export async function mountPdfJs(
   const onUiManager = (event: { uiManager: AnnotationEditorUIManager }) => {
     uiManager = event.uiManager;
     watchEditors(event.uiManager as unknown as EditorRegistry);
+    rememberSelectedText(event.uiManager as unknown as TextHighlighter);
+  };
+
+  // The text of each highlight made here, for Note. pdf.js keeps it privately (the label
+  // it puts on the highlight is replaced by "Highlight editor"), so it's read from the
+  // selection as pdf.js highlights it: every way of making one goes through
+  // `highlightSelection` (the toolbar, the floating button, a drag on the iPad).
+  const highlightTexts = new WeakMap<PdfEditor, string>();
+  let selectedText: string | null = null;
+  const rememberSelectedText = (manager: TextHighlighter) => {
+    const highlight = manager.highlightSelection.bind(manager);
+    manager.highlightSelection = (...args) => {
+      selectedText = document.getSelection()?.toString() ?? null;
+      return highlight(...args);
+    };
   };
 
   // Highlights coming and going, seen where pdf.js registers its editors (it has no event
@@ -430,6 +474,13 @@ export async function mountPdfJs(
     const removeEditor = registry.removeEditor.bind(registry);
     registry.addEditor = (editor) => {
       addEditor(editor);
+      if (editor.editorType === "highlight") {
+        if (selectedText !== null && editor.annotationElementId === null && !highlightTexts.has(editor)) {
+          highlightTexts.set(editor, selectedText);
+          selectedText = null;
+        }
+        addNoteButton(editor as HighlightEditorParts);
+      }
       if (onNewHighlight && editor.annotationElementId === null && isHighlight(editor)) onNewHighlight(editor);
     };
     registry.removeEditor = (editor) => {
@@ -441,6 +492,84 @@ export async function mountPdfJs(
     };
   };
   eventBus.on("annotationeditoruimanager", onUiManager);
+
+  // A Note button in each highlight's own toolbar (colour · Note · delete), shown when a
+  // highlight is tapped or clicked: quotes the highlight in the notes, to write a note on
+  // it. Adding a note no longer needs a selection (a long-press on the iPad).
+  const withNoteButton = new WeakSet<HighlightEditorParts>();
+  const addNoteButton = (editor: HighlightEditorParts) => {
+    const onNote = options.onHighlightNote;
+    const make = editor.addEditToolbar?.bind(editor);
+    if (!onNote || !make || withNoteButton.has(editor)) return;
+    withNoteButton.add(editor);
+    editor.addEditToolbar = async () => {
+      const toolbar = await make();
+      const buttons = toolbar?.div.querySelector(".buttons");
+      if (!buttons || buttons.querySelector(".noteButton")) return toolbar;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "noteButton";
+      button.title = "Write a note on this highlight";
+      button.setAttribute("aria-label", "Note");
+      button.innerHTML = `${NOTE_ICON}<span>Note</span>`;
+      // As pdf.js does for its own buttons: focus here mustn't count as leaving the highlight.
+      button.addEventListener("focusin", () => (editor._focusEventsAllowed = false));
+      button.addEventListener("focusout", () => (editor._focusEventsAllowed = true));
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const note = noteOn(editor);
+        uiManager?.unselectAll();
+        if (note) onNote(note);
+      });
+      const divider = document.createElement("div");
+      divider.className = "divider";
+      const remove = buttons.querySelector(".deleteButton");
+      buttons.insertBefore(button, remove);
+      buttons.insertBefore(divider, remove);
+      return toolbar;
+    };
+  };
+  // The highlight's text, place and colour, or null if it has no text (a freehand one).
+  const noteOn = (editor: HighlightEditorParts) => {
+    const text = (highlightTexts.get(editor) ?? "").replace(/\s+/g, " ").trim() || textUnder(editor);
+    if (text === "") return null;
+    const place = placeOf(editor);
+    return {
+      passage: { page: place.page, text },
+      place,
+      color: editor.color ? highlightColorOf(editor.color) : null,
+    };
+  };
+  // A highlight read from the file has no text of its own: read it from the text layer.
+  const textUnder = (editor: HighlightEditorParts): string => {
+    try {
+      const pageView = viewer.getPageView(editor.pageIndex) as
+        | { div: HTMLElement; viewport: PageViewport }
+        | undefined;
+      const textLayer = pageView?.div.querySelector(".textLayer");
+      const quads =
+        editor.pageTranslation && editor.pageDimensions
+          ? editor._drawOutlines?.serializeQuadPoints(editor.pageTranslation, editor.pageDimensions)
+          : null;
+      if (!pageView || !textLayer || !quads) return "";
+      const origin = textLayer.getBoundingClientRect();
+      const areas: Box[] = [];
+      for (let i = 0; i + 7 < quads.length; i += 8) {
+        // Each quad: top-left, top-right, bottom-left, bottom-right, in PDF points.
+        const [x1, y1] = pageView.viewport.convertToViewportPoint(quads[i], quads[i + 1]);
+        const [x2, y2] = pageView.viewport.convertToViewportPoint(quads[i + 6], quads[i + 7]);
+        areas.push({
+          left: origin.left + Math.min(x1, x2),
+          top: origin.top + Math.min(y1, y2),
+          right: origin.left + Math.max(x1, x2),
+          bottom: origin.top + Math.max(y1, y2),
+        });
+      }
+      return joinChars(charsInside(textLayer, areas));
+    } catch {
+      return ""; // pdf.js internals moved: no Note for this one, rather than an error
+    }
+  };
 
   // Highlight mode on a touch screen (iPad): drag a finger or the Pencil across text to
   // highlight it, and scroll with two fingers (dragHighlight.ts). Native panning and

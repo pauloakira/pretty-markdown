@@ -29,8 +29,6 @@ interface PdfToolbarProps {
   onRedo: () => void;
   contentsOpen: boolean;
   onToggleContents: () => void;
-  /** Add the selected text to this PDF's notes file. */
-  onAddToNotes: () => void;
   /** Whether the Notes panel is beside the page ("Notes" in the view switch). */
   notesOpen: boolean;
   onShowNotes: (open: boolean) => void;
@@ -38,7 +36,7 @@ interface PdfToolbarProps {
 
 /**
  * Toolbar for a PDF tab: the contents and name, Read · Notes (the Notes panel beside the
- * page), then Add to notes, the highlighter, page indicator with go-to-page, and zoom.
+ * page), then the highlighter, page indicator with go-to-page, and zoom.
  */
 export function PdfToolbar({
   name,
@@ -61,7 +59,6 @@ export function PdfToolbar({
   onRedo,
   contentsOpen,
   onToggleContents,
-  onAddToNotes,
   notesOpen,
   onShowNotes,
 }: PdfToolbarProps) {
@@ -103,18 +100,6 @@ export function PdfToolbar({
         </button>
       </div>
       <div className="doctoolbar__actions">
-        <button
-          className="doctoolbar__btn"
-          // Keep the text selection: a click would otherwise clear it before it's read.
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={onAddToNotes}
-          disabled={!ready}
-          title="Add the selected text to this PDF's notes (⌘E)"
-          aria-label="Add to notes"
-        >
-          <AddToNotesIcon />
-          <span className="doctoolbar__label">Add to notes</span>
-        </button>
         <HighlightControl
           availability={highlighting}
           tool={tool}
@@ -206,14 +191,6 @@ export function PdfToolbar({
 }
 
 /* Shown in place of a button's label when the toolbar is narrow (Split View). */
-function AddToNotesIcon() {
-  return (
-    <svg className="doctoolbar__compact-icon" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M3.5 1.5h6l3 3v10h-9z" />
-      <path d="M8 7v5M5.5 9.5h5" />
-    </svg>
-  );
-}
 function FitWidthIcon() {
   return (
     <svg className="doctoolbar__compact-icon" viewBox="0 0 16 16" aria-hidden="true">
