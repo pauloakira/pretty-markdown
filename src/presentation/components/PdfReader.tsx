@@ -11,6 +11,7 @@ import type { FindListener, FindTarget } from "../find/FindTarget";
 import type {
   EditHistory,
   HighlightAvailability,
+  HighlightNote,
   PassageTarget,
   PdfInfo,
   PdfTool,
@@ -157,7 +158,11 @@ export function PdfReader({
   const [position, setPosition] = useState(initialView.page - 1 + initialView.pageOffset);
   const [notesNotice, setNotesNotice] = useState<NotesNotice | null>(null);
   // A passage taken while the notes' folder wasn't allowed yet (iPadOS), added once it is.
-  const waitingRef = useRef<{ passage: SelectedPassage; place: HighlightPlace | null } | null>(null);
+  const waitingRef = useRef<{
+    passage: SelectedPassage;
+    place: HighlightPlace | null;
+    color?: HighlightColor;
+  } | null>(null);
   const [waiting, setWaiting] = useState(false);
   // The Notes panel reads the notes again after each change made here.
   const [notesRevision, setNotesRevision] = useState(0);
@@ -180,6 +185,7 @@ export function PdfReader({
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
   const onHighlightRemovedRef = useRef<(place: HighlightPlace) => void>(() => {});
+  const onHighlightNoteRef = useRef<(note: HighlightNote) => void>(() => {});
 
   useEffect(() => {
     const host = hostRef.current;
@@ -240,6 +246,9 @@ export function PdfReader({
         selectionActions: true,
         onSelectionChange: (next) => {
           if (!cancelled) setSelection(next);
+        },
+        onHighlightNote: (note) => {
+          if (!cancelled) onHighlightNoteRef.current(note);
         },
       });
       if (!mounted.ok) {
@@ -358,20 +367,20 @@ export function PdfReader({
   // Quote a passage in this PDF's notes file (docs/RESEARCH_READER.md), with the place of
   // its highlight (if it was highlighted) so each can find the other later.
   const saveToNotes = useCallback(
-    async (passage: SelectedPassage, place: HighlightPlace | null) => {
+    async (passage: SelectedPassage, place: HighlightPlace | null, color?: HighlightColor) => {
       const added = await notesService.addToNotes(
         path,
         {
           ...passage,
           page: place?.page ?? passage.page,
-          color: colorRef.current,
+          color: color ?? colorRef.current,
           ...(place ? { rect: place.rect } : {}),
         },
       );
       if (!added.ok && notesService.needsFolder(added.error)) {
         // iPadOS: the notes' folder must be allowed first. The Notes panel asks for it, and
         // the passage goes in once it's allowed.
-        waitingRef.current = { passage, place };
+        waitingRef.current = { passage, place, color };
         setWaiting(true);
         openNotesRef.current();
         return;
@@ -393,7 +402,7 @@ export function PdfReader({
     const waiting = waitingRef.current;
     waitingRef.current = null;
     setWaiting(false);
-    if (waiting) void saveToNotes(waiting.passage, waiting.place);
+    if (waiting) void saveToNotes(waiting.passage, waiting.place, waiting.color);
   }, [saveToNotes]);
 
   // Add the selected text to the notes, highlighting it in the PDF too when the PDF can be
@@ -410,6 +419,22 @@ export function PdfReader({
     const place = await handle.highlightSelection();
     await saveToNotes(passage, place);
   }, [saveToNotes]);
+
+  // Note, in a highlight's own toolbar: its quote in the notes, opened to write in. A
+  // highlight quoted already opens that quote rather than quoting it twice.
+  onHighlightNoteRef.current = (note) => {
+    void notesService.excerptsOf(path, note.place).then((found) => {
+      const quoted = found.ok ? found.value.excerpts.at(-1) : undefined;
+      if (!quoted) {
+        void saveToNotes(note.passage, note.place, note.color ?? undefined);
+        return;
+      }
+      openNotesRef.current();
+      // Again if it was the last one opened, so it opens and takes the focus once more.
+      setNewExcerptId(null);
+      window.setTimeout(() => setNewExcerptId(quoted.id), 0);
+    });
+  };
 
   // The selection popover's other actions.
   const highlightIn = useCallback(
@@ -601,7 +626,6 @@ export function PdfReader({
         onRedo={() => handleRef.current?.redo()}
         contentsOpen={contents.open}
         onToggleContents={() => contents.setOpen(!contents.open)}
-        onAddToNotes={() => void addToNotes()}
         notesOpen={notes.open}
         onShowNotes={showNotes}
       />

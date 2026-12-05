@@ -11,6 +11,7 @@ import {
   NOTES,
   PDFS,
   settle,
+  shortcut,
   useAppHarness,
   type TestContainer,
 } from "./test/appHarness";
@@ -84,7 +85,7 @@ describe("Notes in a folder the app wasn't allowed into", () => {
     const viewer = await openPdf(app);
     viewer.selection = { page: 5, text: "Number of sensors" };
 
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     expect(viewer.highlighted).toEqual(["yellow"]); // never held up

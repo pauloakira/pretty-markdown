@@ -144,7 +144,7 @@ describe("The Notes panel", () => {
     await settle();
 
     viewer.selection = { page: 3, text: "Fresh from the page." };
-    await act(async () => button("Add to notes").click());
+    await act(async () => shortcut("KeyE"));
     await settle();
 
     const card = card0();

@@ -49,6 +49,19 @@ export interface PdfMountOptions {
    * highlight mode, where a selection is highlighted straight away).
    */
   readonly onSelectionChange?: (selection: SelectionPlace | null) => void;
+  /**
+   * The reader pressed Note in a highlight's toolbar (shown when a highlight is tapped or
+   * clicked): quote that highlight in the notes and write a note on it.
+   */
+  readonly onHighlightNote?: (note: HighlightNote) => void;
+}
+
+/** A highlight to write a note on: its text, where it is, and its colour. */
+export interface HighlightNote {
+  readonly passage: SelectedPassage;
+  readonly place: HighlightPlace;
+  /** Null when the highlight's colour isn't one of the app's (made by another app). */
+  readonly color: HighlightColor | null;
 }
 
 /** A selection and where it is on screen, to show actions beside it. */
