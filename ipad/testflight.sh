@@ -18,9 +18,9 @@
 
 set -euo pipefail
 
-# Teams this script must never sign with: the free Personal Team (it can't publish) and a
-# company team that isn't this app's.
-REFUSED_TEAMS=("586YD7QY63" "ZXZ74P52HT")
+# Teams this script must never sign with: a company team that isn't this app's. (The
+# personal team, 586YD7QY63, became the paid team on enrolment: same ID.)
+REFUSED_TEAMS=("ZXZ74P52HT")
 
 TEAM="${APPLE_TEAM:?Set APPLE_TEAM to your Apple Developer Program team ID (developer.apple.com/account → Membership details)}"
 KEY_ID="${ASC_KEY_ID:?Set ASC_KEY_ID to the App Store Connect API key ID}"

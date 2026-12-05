@@ -100,8 +100,9 @@ and rounded corners. To regenerate it without touching the Mac icons, see PLAN.m
 
 `ipad/testflight.sh` builds for the App Store and uploads to TestFlight. It signs with your
 own paid team through an App Store Connect API key, so the Apple ID signed in to Xcode
-(and any company team on it) is never used. It refuses the free Personal Team and other
-teams' IDs, and checks the built app's signing team before uploading.
+(and any company team on it) is never used. It refuses other teams' IDs (the company
+team), and checks the built app's signing team before uploading. Enrolling turned the
+free Personal Team into the paid team with the same ID, `586YD7QY63`.
 
 **One time, in your own team** (in App Store Connect, check the team name at the top
 right first and switch to your personal team if another one is shown):
