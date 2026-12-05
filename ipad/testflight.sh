@@ -44,19 +44,22 @@ fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PBXPROJ="$ROOT/src-tauri/gen/apple/pretty-markdown.xcodeproj/project.pbxproj"
+INFO_PLIST="$ROOT/src-tauri/gen/apple/pretty-markdown_iOS/Info.plist"
 IPA="$ROOT/src-tauri/gen/apple/build/arm64/pretty-markdown.ipa"
 cd "$ROOT"
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
-# Tauri writes the team ID into the Xcode project during the build; keep it out of git
-# (only if the project had no other local changes).
-restore_pbxproj=0
-git diff --quiet -- "$PBXPROJ" && restore_pbxproj=1
+# Tauri writes the team ID into the Xcode project and the build number into Info.plist
+# during the build; keep both out of git (only if they had no other local changes).
+restore=()
+for file in "$PBXPROJ" "$INFO_PLIST"; do
+  git diff --quiet -- "$file" && restore+=("$file")
+done
 WORK="$(mktemp -d)"
 cleanup() {
   rm -rf "$WORK"
-  if [ "$restore_pbxproj" = 1 ]; then git checkout -q -- "$PBXPROJ"; fi
+  if [ "${#restore[@]}" -gt 0 ]; then git checkout -q -- "${restore[@]}"; fi
 }
 trap cleanup EXIT
 
