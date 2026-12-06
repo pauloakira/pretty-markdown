@@ -60,6 +60,7 @@ import { attachSelectionWatch } from "./selectionWatch";
 import { attachRetile } from "../../presentation/webkit/retile";
 import { viewportArea, type PageArea } from "./revealArea";
 import { charsInside, joinChars, type Box } from "./highlightText";
+import { isTextField } from "./textField";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
 
@@ -444,6 +445,22 @@ export async function mountPdfJs(
     uiManager = event.uiManager;
     watchEditors(event.uiManager as unknown as EditorRegistry);
     rememberSelectedText(event.uiManager as unknown as TextHighlighter);
+    leaveTextFieldsAlone(event.uiManager);
+  };
+
+  // pdf.js listens for its editing shortcuts on the whole window and only spares one-line
+  // text inputs, so in a note (a textarea) or the Markdown
+  // editor it took Backspace/Delete ("delete the highlight"), ⌘A and ⌘Z/⌘⇧Z and cancelled
+  // them. It skips its shortcuts while an editor "handles the keyboard": say so whenever
+  // the focus is in a text field.
+  const leaveTextFieldsAlone = (manager: AnnotationEditorUIManager) => {
+    const proto = Object.getPrototypeOf(manager) as object;
+    const own = Object.getOwnPropertyDescriptor(proto, "isEditorHandlingKeyboard")?.get;
+    if (!own) return;
+    Object.defineProperty(manager, "isEditorHandlingKeyboard", {
+      configurable: true,
+      get: () => isTextField(document.activeElement) || (own.call(manager) as boolean),
+    });
   };
 
   // The text of each highlight made here, for Note. pdf.js keeps it privately (the label

@@ -178,6 +178,15 @@ body {
 .tabbar__list::-webkit-scrollbar {
   display: none;
 }
+/*
+ * When the tabs fit, the strip isn't a scroller at all. On iPadOS a scrolling element is
+ * a native scroll layer, and after switching apps WebKit sometimes never drew this one
+ * again: the tabs went blank though they were all in the page. Shrunk-to-fit tabs round
+ * a pixel or two wider than the strip, which alone kept it scrolling.
+ */
+.tabbar__list--fits {
+  overflow-x: hidden;
+}
 .tabbar__fade {
   position: absolute;
   top: 0;
