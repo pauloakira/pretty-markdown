@@ -38,15 +38,20 @@ describe("useTabStrip's faded edges", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("fades the end while tabs are hidden past it", () => {
-    expect(edges(strip(1600, 1278))).toEqual({ start: false, end: true });
+    expect(edges(strip(1600, 1278))).toEqual({ start: false, end: true, scrolls: true });
   });
 
   it("fades the start once the strip is scrolled", () => {
-    expect(edges(strip(1600, 1278, 322))).toEqual({ start: true, end: false });
+    expect(edges(strip(1600, 1278, 322))).toEqual({ start: true, end: false, scrolls: true });
   });
 
   it("ignores the pixel or two that shrunk tabs round to", () => {
     // Seen on an iPad: 1280 of tabs in a 1278 strip kept a fade over the last tab.
-    expect(edges(strip(1280, 1278))).toEqual({ start: false, end: false });
+    expect(edges(strip(1280, 1278))).toEqual({ start: false, end: false, scrolls: false });
+  });
+
+  it("doesn't scroll when the tabs fit", () => {
+    // A scrolling strip is a native scroll layer on iPadOS, which sometimes went blank.
+    expect(edges(strip(1278, 1278))).toEqual({ start: false, end: false, scrolls: false });
   });
 });

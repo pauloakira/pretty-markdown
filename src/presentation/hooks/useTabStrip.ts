@@ -15,20 +15,31 @@ function edgesOf(list: HTMLElement): StripOverflow {
   return {
     start: list.scrollLeft > OVERFLOW_SLACK,
     end: list.scrollLeft < max - OVERFLOW_SLACK,
+    scrolls: max > OVERFLOW_SLACK,
   };
+}
+
+function same(a: StripOverflow, b: StripOverflow): boolean {
+  return a.start === b.start && a.end === b.end && a.scrolls === b.scrolls;
 }
 
 interface StripOverflow {
   /** There are tabs scrolled out of view on the left / right. */
   start: boolean;
   end: boolean;
+  /**
+   * The tabs really don't fit, so the strip must scroll. When they fit, the strip is
+   * kept from scrolling at all (see `.tabbar__list--fits`).
+   */
+  scrolls: boolean;
 }
 
 /**
  * Behavior for the horizontally-scrolling tab strip, whose scrollbar is hidden:
  * - a vertical mouse wheel scrolls it sideways (trackpads already scroll horizontally);
  * - the active tab is scrolled into view whenever it changes (or the tabs do);
- * - reports which edges have hidden tabs, so they can be faded.
+ * - reports which edges have hidden tabs, so they can be faded, and whether the strip
+ *   needs to scroll at all.
  *
  * `layoutKey` should change whenever the strip's contents may have changed size
  * (e.g. the workspace snapshot).
@@ -38,15 +49,19 @@ export function useTabStrip(
   activeTabId: string | null,
   layoutKey: unknown,
 ): StripOverflow {
-  const [overflow, setOverflow] = useState<StripOverflow>({ start: false, end: false });
+  const [overflow, setOverflow] = useState<StripOverflow>({
+    start: false,
+    end: false,
+    scrolls: false,
+  });
 
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
 
     const measure = () => {
-      const { start, end } = edgesOf(list);
-      setOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+      const next = edgesOf(list);
+      setOverflow((prev) => (same(prev, next) ? prev : next));
     };
     const onWheel = (e: WheelEvent) => {
       if (list.scrollWidth <= list.clientWidth) return;
@@ -83,8 +98,8 @@ export function useTabStrip(
       }
     }
     // Contents changed size: re-check the fades even if nothing scrolled.
-    const { start, end } = edgesOf(list);
-    setOverflow((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+    const next = edgesOf(list);
+    setOverflow((prev) => (same(prev, next) ? prev : next));
   }, [listRef, activeTabId, layoutKey]);
 
   return overflow;
