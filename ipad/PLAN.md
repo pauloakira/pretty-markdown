@@ -357,7 +357,9 @@ first TestFlight for personal use, then the App Store once Phase D is done.
 - **App icon:** done (the 1024px full-bleed Σ from Phase E).
 
 **F5. Ship**
-1. **TestFlight internal testing:** no review, builds last 90 days.
+1. **TestFlight internal testing:** no review, builds last 90 days. First build uploaded
+   2026-12-05 (0.1.0, build 196) with `ipad/testflight.sh`; the app is "Pretty Markdown"
+   in App Store Connect, team 586YD7QY63 (the personal team, now paid).
 2. **Submit for review.** Expect a day or two, and maybe a round of questions.
 3. **Each update:** bump the version, then upload and submit again.
 
