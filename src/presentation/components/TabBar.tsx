@@ -504,7 +504,10 @@ export function TabBar({
   return (
     <div className="tabbar" ref={barRef}>
       <div className="tabbar__strip">
-        <div className="tabbar__list" ref={listRef}>
+        <div
+          className={`tabbar__list${overflow.scrolls ? "" : " tabbar__list--fits"}`}
+          ref={listRef}
+        >
           {items}
         </div>
         {overflow.start && <span className="tabbar__fade tabbar__fade--start" aria-hidden="true" />}
