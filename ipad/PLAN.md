@@ -341,20 +341,29 @@ first TestFlight for personal use, then the App Store once Phase D is done.
 - **Hide or replace what doesn't work on iPad:**
   - ✅ *Save As* and *Export PDF* work (Phase D, 2026-11-23);
   - anything that mentions the Mac (⌘ shortcuts in tooltips are fine with a keyboard).
-- **No crashes on first launch** with an empty session. Apple's review usually starts with
-  an empty install.
+- ✅ **No crashes on first launch** with an empty session (checked on an empty install in
+  the iPad Pro 13" simulator, 2026-12-07). Apple's review usually starts with an empty
+  install.
+- ✅ **Editing works on iPad:** typing in the source editor updates the live preview
+  (simulator, 2026-12-07).
 - **All code is bundled.** We never download JS, which guideline 2.5.2 requires; pdf.js,
   KaTeX and MathJax ship inside the app.
 
-**F4. Store listing (App Store Connect)**
-- **Name, subtitle, description, keywords and category** (Productivity, or Developer Tools).
-- **Screenshots:** 13" iPad screenshots are required. Show markdown with math, a PDF, and
-  tabs.
-- **Privacy policy URL:** a short "collects nothing" page, e.g. in the GitHub repo.
-- **Support URL:** the repo's issues page.
-- **Age rating questionnaire:** answer it; the app should rate 4+.
-- **Price:** free or paid.
-- **App icon:** done (the 1024px full-bleed Σ from Phase E).
+**F4. Store listing (App Store Connect)** — text and screenshots ready (2026-12-07)
+- ✅ **All the listing text** is in [STORE_LISTING.md](STORE_LISTING.md): name "Pretty
+  Markdown", subtitle, promotional text, keywords, description, review notes, categories
+  (Productivity, then Education), age rating 4+, free.
+- ✅ **Screenshots:** four 13" iPad shots (2064×2752 / 2752×2064) in
+  [store-screenshots/](store-screenshots/), from the sample documents in
+  `store-screenshots/samples/`: Markdown with math, a PDF with its notes, edit with live
+  preview, and the contents sidebar in dark mode.
+- ✅ **Privacy policy:** [PRIVACY.md](../PRIVACY.md) ("collects nothing"); App Privacy
+  answer "No, we do not collect data".
+- ✅ **Display name:** `CFBundleDisplayName` "Pretty Markdown" in `Info.ios.plist`, so the
+  home screen shows the store name.
+- **Left to do in App Store Connect (the owner):** paste the text, upload the screenshots,
+  answer the age rating and App Privacy questions, set the price.
+- ✅ **App icon:** the 1024px full-bleed Σ from Phase E.
 
 **F5. Ship**
 1. **TestFlight internal testing:** no review, builds last 90 days. First build uploaded

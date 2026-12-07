@@ -66,7 +66,7 @@ Prerequisites, Windows steps, uninstalling, and troubleshooting are in
   back on the next launch.
 - **Native.** Double-click a `.md` in Finder to open it, keep a recent-files list, reload
   when a file changes on disk, and export to PDF with vector math.
-- **Offline.** No network access, no account.
+- **Offline.** No network access, no account. See the [privacy policy](PRIVACY.md).
 
 ## Keyboard shortcuts
 

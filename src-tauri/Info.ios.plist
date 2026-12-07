@@ -14,9 +14,13 @@
     unless they use the scene lifecycle. tao (Tauri's windowing) switches to it only when
     UIApplicationSupportsMultipleScenes is true; that also lets iPadOS open the app in
     more than one window.
+  - CFBundleDisplayName: the name under the icon and in the status bar, matching the App
+    Store name "Pretty Markdown" (the Mac app keeps its product name).
 -->
 <plist version="1.0">
 <dict>
+  <key>CFBundleDisplayName</key>
+  <string>Pretty Markdown</string>
   <key>ITSAppUsesNonExemptEncryption</key>
   <false/>
   <key>LSSupportsOpeningDocumentsInPlace</key>
