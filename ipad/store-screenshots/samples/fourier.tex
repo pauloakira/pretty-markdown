@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks,bookmarks=true,bookmarksopen=true]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\title{A Short Introduction to Fourier Series}
+\author{Pretty Markdown sample document}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fourier series write a periodic function as a sum of sines and cosines. This note
+introduces the coefficients, states the main convergence results, and works through
+two examples. It closes with Parseval's identity and an application to the heat equation.
+\end{abstract}
+
+\section{Periodic functions and their coefficients}
+A function $f:\mathbb{R}\to\mathbb{R}$ is $2\pi$-periodic if $f(x+2\pi)=f(x)$ for all $x$.
+The trigonometric system $\{1,\cos nx,\sin nx\}_{n\ge1}$ is orthogonal on $[-\pi,\pi]$:
+\begin{equation}
+\int_{-\pi}^{\pi}\cos mx\,\cos nx\,dx = \pi\,\delta_{mn},\qquad
+\int_{-\pi}^{\pi}\sin mx\,\cos nx\,dx = 0 .
+\end{equation}
+\begin{definition}
+The Fourier coefficients of an integrable $2\pi$-periodic $f$ are
+\begin{equation}
+a_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos nx\,dx,\qquad
+b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin nx\,dx ,
+\end{equation}
+and its Fourier series is
+$\displaystyle \frac{a_0}{2}+\sum_{n=1}^{\infty}\bigl(a_n\cos nx+b_n\sin nx\bigr)$.
+\end{definition}
+Orthogonality is what makes these formulas work: multiplying the series by $\cos mx$ and
+integrating picks out the single coefficient $a_m$. The complex form is often more
+convenient. With $c_n=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x)e^{-inx}\,dx$ the series reads
+$\sum_{n\in\mathbb{Z}} c_n e^{inx}$.
+
+\section{Convergence}
+Partial sums $S_N f(x)=\sum_{|n|\le N} c_n e^{inx}$ need not converge for every
+integrable $f$, but they do under mild conditions.
+\begin{theorem}[Dirichlet]
+If $f$ is piecewise smooth, then $S_N f(x)\to\tfrac12\bigl(f(x^+)+f(x^-)\bigr)$ for every
+$x$. In particular $S_N f(x)\to f(x)$ wherever $f$ is continuous.
+\end{theorem}
+Near a jump the partial sums overshoot by about $9\%$ of the jump, however large $N$ is.
+This is the Gibbs phenomenon; the overshoot narrows as $N$ grows but its height does not
+shrink. Averaging the partial sums removes it:
+\begin{theorem}[Fej\'er]
+For continuous $f$, the Ces\`aro means
+$\sigma_N f=\frac{1}{N+1}\sum_{k=0}^{N}S_k f$ converge to $f$ uniformly.
+\end{theorem}
+
+\section{Two examples}
+\subsection{The square wave}
+Let $f(x)=\operatorname{sgn}(x)$ on $(-\pi,\pi)$. It is odd, so $a_n=0$, and
+\begin{equation}
+b_n=\frac{2}{\pi}\int_0^{\pi}\sin nx\,dx=\frac{2}{n\pi}\bigl(1-(-1)^n\bigr),
+\qquad
+f(x)=\frac{4}{\pi}\sum_{k=0}^{\infty}\frac{\sin(2k+1)x}{2k+1}.
+\end{equation}
+Setting $x=\pi/2$ gives Leibniz's series $1-\frac13+\frac15-\cdots=\frac{\pi}{4}$.
+
+\subsection{The sawtooth}
+For $f(x)=x$ on $(-\pi,\pi)$ one finds $b_n=\frac{2(-1)^{n+1}}{n}$, so
+\begin{equation}
+x = 2\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\sin nx ,\qquad -\pi<x<\pi .
+\end{equation}
+
+\section{Parseval's identity}
+\begin{theorem}[Parseval]
+If $f$ is square-integrable on $[-\pi,\pi]$, then
+\begin{equation}
+\frac{1}{\pi}\int_{-\pi}^{\pi}|f(x)|^2\,dx=\frac{a_0^2}{2}+\sum_{n=1}^{\infty}\bigl(a_n^2+b_n^2\bigr).
+\end{equation}
+\end{theorem}
+Applied to the sawtooth it gives the Basel sum:
+\begin{equation}
+\frac{1}{\pi}\int_{-\pi}^{\pi}x^2\,dx=\frac{2\pi^2}{3}=\sum_{n=1}^{\infty}\frac{4}{n^2}
+\quad\Longrightarrow\quad
+\sum_{n=1}^{\infty}\frac{1}{n^2}=\frac{\pi^2}{6}.
+\end{equation}
+
+\section{Application: the heat equation}
+Fourier introduced these series to solve $u_t=\alpha\,u_{xx}$. Expanding the initial
+temperature $f$ in a sine series, each mode evolves on its own:
+\begin{equation}
+u(x,t)=\sum_{n=1}^{\infty} b_n\, e^{-\alpha n^2 t}\sin nx .
+\end{equation}
+The factor $e^{-\alpha n^2 t}$ damps high frequencies fastest, so the solution is smooth
+for every $t>0$ even when $f$ has jumps. The same idea, with other orthogonal families,
+solves the wave equation, Laplace's equation on a disk, and many problems in signal
+processing.
+
+\section{Further reading}
+The classical references cover the convergence theory in depth, including pointwise
+divergence for continuous functions and the $L^2$ theory, which treats the coefficients
+as coordinates of $f$ in the Hilbert space $L^2(-\pi,\pi)$ with orthonormal basis
+$\{e^{inx}/\sqrt{2\pi}\}_{n\in\mathbb{Z}}$.
+\end{document}
