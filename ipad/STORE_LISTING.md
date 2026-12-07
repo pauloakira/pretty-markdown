@@ -19,6 +19,15 @@ Screenshots are in [`store-screenshots/`](store-screenshots/).
 | Price | Free |
 | Age rating | 4+ (answer "None" to every content question; no web browser, no user-generated content shared with others) |
 
+## Screenshots (13" iPad, in this order)
+
+Upload to the 13" iPad display size; App Store Connect scales them for smaller iPads.
+
+1. [`1-markdown-math.png`](store-screenshots/1-markdown-math.png) (portrait): Markdown with LaTeX math, tabs in a group
+2. [`2-pdf-notes.png`](store-screenshots/2-pdf-notes.png): a highlighted PDF with its notes beside it
+3. [`3-edit-preview.png`](store-screenshots/3-edit-preview.png): the editor with live preview
+4. [`4-pdf-contents-dark.png`](store-screenshots/4-pdf-contents-dark.png): the contents sidebar, dark mode
+
 ## App privacy (App Store Connect → App Privacy)
 
 **Data collection: "No, we do not collect data from this app."** This matches
