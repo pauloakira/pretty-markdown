@@ -369,6 +369,9 @@ first TestFlight for personal use, then the App Store once Phase D is done.
 1. **TestFlight internal testing:** no review, builds last 90 days. First build uploaded
    2026-12-05 (0.1.0, build 196) with `ipad/testflight.sh`; the app is "Pretty Markdown"
    in App Store Connect, team 586YD7QY63 (the personal team, now paid).
+   Version **1.0.0** is the first store build: iPad-only (`TARGETED_DEVICE_FAMILY = 2`), so
+   the store needs no iPhone screenshots and the app isn't offered on iPhone, Apple
+   silicon Macs or Vision Pro (both unticked in Pricing and Availability).
 2. **Submit for review.** Expect a day or two, and maybe a round of questions.
 3. **Each update:** bump the version, then upload and submit again.
 
